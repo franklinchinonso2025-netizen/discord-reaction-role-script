@@ -185,8 +185,15 @@ async def find_channel_for_message(
         except (ValueError, discord.HTTPException, discord.Forbidden):
             return None
 
+        # Fetch the channel list explicitly because fetch_guild()
+    # does not necessarily populate the full channel cache.
+    try:
+        fetched_channels = await guild.fetch_channels()
+    except (discord.Forbidden, discord.HTTPException):
+        fetched_channels = guild.channels
+
     candidates = [
-        channel for channel in guild.channels
+        channel for channel in fetched_channels
         if isinstance(
             channel,
             (
@@ -195,7 +202,7 @@ async def find_channel_for_message(
                 discord.ForumChannel,
             ),
         )
-    ]
+  ]
 
     for channel in candidates:
         try:
